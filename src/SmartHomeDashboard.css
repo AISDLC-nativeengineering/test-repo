@@ -1,0 +1,82 @@
+.smart-home {
+  max-width: 70rem;
+}
+
+.smart-home-devices {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  margin: 1.5rem 0;
+}
+
+.smart-home-device,
+.smart-home-connect {
+  background: #ffffff;
+  border: 1px solid #dfe1e6;
+  border-radius: 0.375rem;
+  padding: 1rem;
+}
+
+.smart-home-device {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+}
+
+.smart-home-device h2,
+.smart-home-device p {
+  margin: 0;
+}
+
+.smart-home-device-heading {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: space-between;
+}
+
+.device-online {
+  color: #216e4e;
+}
+
+.device-offline,
+.smart-home-error {
+  color: #ae2e24;
+}
+
+.smart-home-connect {
+  display: grid;
+  gap: 0.625rem;
+  max-width: 32rem;
+}
+
+.smart-home-connect h2,
+.smart-home-connect p {
+  margin: 0;
+}
+
+.smart-home-connect label {
+  font-weight: 600;
+}
+
+.smart-home-status {
+  min-height: 1.5rem;
+}
+
+.smart-home button,
+.smart-home select,
+.smart-home input {
+  font: inherit;
+}
+
+.smart-home button,
+.smart-home-connect button {
+  justify-self: start;
+  margin-top: 0.5rem;
+}
+
+.smart-home button:disabled,
+.smart-home select:disabled {
+  cursor: not-allowed;
+}

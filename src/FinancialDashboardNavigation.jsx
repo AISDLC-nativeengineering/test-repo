@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { NavLink, Outlet, Route, RouterProvider, createBrowserRouter, createRoutesFromElements, useBlocker, useLocation } from 'react-router-dom';
 import './FinancialDashboardNavigation.css';
+import SmartHomeDashboard from './SmartHomeDashboard';
 import TransactionCategoryEditor from './TransactionCategoryEditor';
 
 export const MODULES = [
@@ -8,6 +9,7 @@ export const MODULES = [
   { key: 'transactions', title: 'Transactions' },
   { key: 'reports', title: 'Reports' },
   { key: 'data_sources', title: 'Data Sources' },
+  { key: 'smart_home', title: 'Smart Home' },
 ];
 
 const UnsavedChangesContext = React.createContext({
@@ -153,6 +155,8 @@ export const createFinancialDashboardRouter = (modules = MODULES) =>
           element={
             module.key === 'transactions'
               ? <TransactionCategoryEditor />
+              : module.key === 'smart_home'
+                ? <SmartHomeDashboard />
               : <ModulePlaceholder moduleKey={module.key} title={module.title} />
           }
         />
