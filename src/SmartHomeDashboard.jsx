@@ -5,6 +5,10 @@ import {
   fetchDemoDevices,
   simulateDeviceAction,
   simulateDeviceConnection,
+  fetchReminders,
+  createReminder,
+  deleteReminder,
+  getDueReminders,
 } from './smartHomeApi';
 import WatchFeature from './WatchFeature';
 import './SmartHomeDashboard.css';
@@ -22,6 +26,12 @@ const SmartHomeDashboard = () => {
   const [connection, setConnection] = useState(INITIAL_CONNECTION);
   const [statusMessage, setStatusMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
+  const [reminders, setReminders] = useState([]);
+  const [reminderForm, setReminderForm] = useState({
+    date: '',
+    time: '',
+    message: '',
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -32,10 +42,38 @@ const SmartHomeDashboard = () => {
       .catch(() => {
         if (!cancelled) setErrorMessage('Unable to load demo devices.');
       });
+    fetchReminders()
+      .then((loadedReminders) => {
+        if (!cancelled) setReminders(loadedReminders);
+      })
+      .catch(() => {
+        if (!cancelled) setErrorMessage('Unable to load reminders.');
+      });
     return () => {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    if (reminders.length === 0) return undefined;
+    const checkReminders = () => {
+      const dueReminders = getDueReminders(reminders);
+      if (dueReminders.length === 0) return;
+
+      dueReminders.forEach((reminder) => {
+        setStatusMessage(reminder.message);
+        if (typeof window.Notification !== 'undefined' && window.Notification.permission === 'granted') {
+          new window.Notification('Household reminder', { body: reminder.message });
+        }
+        deleteReminder(reminder.id).then((result) => {
+          if (result.success) setReminders(result.reminders);
+        });
+      });
+    };
+    checkReminders();
+    const intervalId = window.setInterval(checkReminders, 1000);
+    return () => window.clearInterval(intervalId);
+  }, [reminders]);
 
   const runDeviceAction = async (deviceId, action, value) => {
     const device = devices.find((item) => item.id === deviceId);
@@ -72,6 +110,38 @@ const SmartHomeDashboard = () => {
 
     setDevices((current) => [...current, result.device]);
     setConnection(INITIAL_CONNECTION);
+    setErrorMessage('');
+    setStatusMessage(result.message);
+  };
+
+  const handleReminderChange = (event) => {
+    const { name, value } = event.target;
+    setReminderForm((current) => ({ ...current, [name]: value }));
+    setErrorMessage('');
+  };
+
+  const handleCreateReminder = async (event) => {
+    event.preventDefault();
+    const result = await createReminder(reminderForm);
+    if (!result.success) {
+      setErrorMessage(result.message);
+      setStatusMessage('');
+      return;
+    }
+    setReminders(await fetchReminders());
+    setReminderForm({ date: '', time: '', message: '' });
+    setErrorMessage('');
+    setStatusMessage(result.message);
+  };
+
+  const handleDeleteReminder = async (reminderId) => {
+    const result = await deleteReminder(reminderId);
+    if (!result.success) {
+      setErrorMessage(result.message);
+      setStatusMessage('');
+      return;
+    }
+    setReminders(result.reminders);
     setErrorMessage('');
     setStatusMessage(result.message);
   };
@@ -123,6 +193,54 @@ const SmartHomeDashboard = () => {
       </div>
 
       <WatchFeature />
+
+      <form className="smart-home-reminders" onSubmit={handleCreateReminder} noValidate>
+        <h2>Household reminders</h2>
+        <p>Set a future date and time for a household task reminder.</p>
+        <label htmlFor="reminder-date">Date</label>
+        <input
+          id="reminder-date"
+          name="date"
+          type="date"
+          value={reminderForm.date}
+          onChange={handleReminderChange}
+          required
+        />
+        <label htmlFor="reminder-time">Time</label>
+        <input
+          id="reminder-time"
+          name="time"
+          type="time"
+          value={reminderForm.time}
+          onChange={handleReminderChange}
+          required
+        />
+        <label htmlFor="reminder-message">Message</label>
+        <input
+          id="reminder-message"
+          name="message"
+          value={reminderForm.message}
+          onChange={handleReminderChange}
+          required
+        />
+        <button type="submit">Add reminder</button>
+      </form>
+
+      {reminders.length > 0 && (
+        <section className="smart-home-reminder-list" aria-label="Scheduled reminders">
+          <h2>Scheduled reminders</h2>
+          <ul>
+            {reminders.map((reminder) => (
+              <li key={reminder.id}>
+                <span>{reminder.message} — {reminder.date} at {reminder.time}</span>
+                <button type="button" onClick={() => handleDeleteReminder(reminder.id)}>
+                  Delete {reminder.message}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <form className="smart-home-connect" onSubmit={handleConnect} noValidate>
         <h2>Connect a device</h2>

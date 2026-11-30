@@ -1,5 +1,6 @@
 export const DISPLAY_INPUTS = ['HDMI 1', 'HDMI 2', 'Streaming'];
 let nextConnectedDeviceId = 1;
+let nextReminderId = 1;
 
 export const DEMO_DEVICES = [
   {
@@ -109,3 +110,63 @@ export const simulateDeviceConnection = async ({
     },
   };
 };
+
+export const fetchReminders = async () => {
+  const stored = window.localStorage.getItem('smart-home-reminders');
+  if (!stored) return [];
+  try {
+    const reminders = JSON.parse(stored);
+    return Array.isArray(reminders) ? reminders : [];
+  } catch {
+    return [];
+  }
+};
+
+const saveReminders = (reminders) => {
+  window.localStorage.setItem('smart-home-reminders', JSON.stringify(reminders));
+};
+
+export const createReminder = async ({ date, time, message }) => {
+  const trimmedMessage = message.trim();
+  if (!date || !time) {
+    return { success: false, message: 'Enter a date and time.' };
+  }
+  if (!trimmedMessage) {
+    return { success: false, message: 'Enter a reminder message.' };
+  }
+
+  const dueAt = new Date(`${date}T${time}`);
+  if (Number.isNaN(dueAt.getTime())) {
+    return { success: false, message: 'Enter a valid date and time.' };
+  }
+  if (dueAt.getTime() <= Date.now()) {
+    return { success: false, message: 'Choose a reminder time in the future.' };
+  }
+
+  const reminders = await fetchReminders();
+  const reminder = {
+    id: `reminder-${nextReminderId++}`,
+    date,
+    time,
+    message: trimmedMessage,
+    dueAt: dueAt.toISOString(),
+  };
+  saveReminders([...reminders, reminder]);
+  return { success: true, message: `Reminder set for ${date} at ${time}.`, reminder };
+};
+
+export const deleteReminder = async (reminderId) => {
+  const reminders = await fetchReminders();
+  const remaining = reminders.filter((reminder) => reminder.id !== reminderId);
+  if (remaining.length === reminders.length) {
+    return { success: false, message: 'Reminder not found.' };
+  }
+  saveReminders(remaining);
+  return { success: true, message: 'Reminder deleted.', reminders: remaining };
+};
+
+export const getDueReminders = (reminders, now = new Date()) =>
+  reminders.filter((reminder) =>
+    reminder.dueAt &&
+    new Date(reminder.dueAt).getTime() <= now.getTime(),
+  );

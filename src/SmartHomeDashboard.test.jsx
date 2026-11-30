@@ -4,7 +4,13 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import SmartHomeDashboard from './SmartHomeDashboard';
-import { DEMO_DEVICES, simulateDeviceAction } from './smartHomeApi';
+import {
+  DEMO_DEVICES,
+  createReminder,
+  deleteReminder,
+  getDueReminders,
+  simulateDeviceAction,
+} from './smartHomeApi';
 
 afterEach(cleanup);
 
@@ -63,5 +69,49 @@ describe('smart home dashboard', () => {
     expect(await screen.findByText('Office display')).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('Office display connected in demo mode.');
     expect(screen.queryByDisplayValue('demo-token')).not.toBeInTheDocument();
+  });
+
+  it('creates and deletes household reminders', async () => {
+    const user = userEvent.setup();
+    render(<SmartHomeDashboard />);
+
+    await user.type(screen.getByLabelText('Message'), 'Take out the recycling');
+    await user.click(screen.getByRole('button', { name: 'Add reminder' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Enter a date and time.');
+
+    const future = new Date(Date.now() + 86400000);
+    const date = future.toISOString().slice(0, 10);
+    const time = '18:30';
+    await user.type(screen.getByLabelText('Date'), date);
+    await user.type(screen.getByLabelText('Time'), time);
+    await user.clear(screen.getByLabelText('Message'));
+    await user.type(screen.getByLabelText('Message'), 'Take out the recycling');
+    await user.click(screen.getByRole('button', { name: 'Add reminder' }));
+
+    const scheduledReminders = screen.getByRole('region', { name: 'Scheduled reminders' });
+    expect(scheduledReminders.querySelector('span')).toHaveTextContent('Take out the recycling');
+    await user.click(screen.getByRole('button', { name: 'Delete Take out the recycling' }));
+    expect(screen.queryByRole('region', { name: 'Scheduled reminders' })).not.toBeInTheDocument();
+  });
+
+  it('rejects past reminders and finds due reminders', async () => {
+    await expect(createReminder({
+      date: '2020-01-01',
+      time: '10:00',
+      message: 'Past reminder',
+    })).resolves.toEqual({
+      success: false,
+      message: 'Choose a reminder time in the future.',
+    });
+
+    expect(getDueReminders([
+      { id: 'due', dueAt: '2020-01-01T10:00:00.000Z' },
+      { id: 'future', dueAt: '2099-01-01T10:00:00.000Z' },
+    ], new Date('2026-01-01T10:00:00.000Z')).map((item) => item.id)).toEqual(['due']);
+
+    await expect(deleteReminder('missing')).resolves.toEqual({
+      success: false,
+      message: 'Reminder not found.',
+    });
   });
 });
