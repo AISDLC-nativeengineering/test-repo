@@ -18,7 +18,7 @@ afterEach(() => {
 });
 
 describe('dashboard module navigation', () => {
-  it('loads the four supported modules from the modules API', async () => {
+  it('loads the supported modules from the modules API', async () => {
     const response = {
       ok: true,
       json: vi.fn().mockResolvedValue({ modules: MODULES }),
@@ -65,5 +65,19 @@ describe('dashboard module navigation', () => {
       await screen.findByRole('heading', { name: 'Transactions' }),
     ).toBeInTheDocument();
     expect(screen.getByText('Green Grocer')).toBeInTheDocument();
+  });
+
+  it('renders the Smart Home dashboard in its module', async () => {
+    window.history.replaceState({}, '', '/modules/smart_home');
+    const router = createFinancialDashboardRouter();
+
+    render(
+      <UnsavedChangesProvider>
+        <RouterProvider router={router} />
+      </UnsavedChangesProvider>,
+    );
+
+    expect(await screen.findByRole('heading', { name: 'Smart Home' })).toBeInTheDocument();
+    expect(await screen.findByText('Living room light')).toBeInTheDocument();
   });
 });
