@@ -6,6 +6,7 @@ import {
   simulateDeviceAction,
   simulateDeviceConnection,
 } from './smartHomeApi';
+import WatchFeature from './WatchFeature';
 import './SmartHomeDashboard.css';
 
 const INITIAL_CONNECTION = {
@@ -120,6 +121,8 @@ const SmartHomeDashboard = () => {
           </article>
         ))}
       </div>
+
+      <WatchFeature />
 
       <form className="smart-home-connect" onSubmit={handleConnect} noValidate>
         <h2>Connect a device</h2>
