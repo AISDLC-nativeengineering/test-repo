@@ -1,0 +1,60 @@
+.watch-feature {
+  margin: 1.5rem 0;
+  max-width: 42rem;
+}
+
+.watch-player {
+  background: #ffffff;
+  border: 1px solid #dfe1e6;
+  border-radius: 0.375rem;
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+}
+
+.watch-screen {
+  align-items: center;
+  background: linear-gradient(135deg, #172b4d, #0747a6);
+  border-radius: 0.25rem;
+  color: #ffffff;
+  display: grid;
+  gap: 0.5rem;
+  justify-items: center;
+  min-height: 12rem;
+  padding: 1rem;
+  text-align: center;
+}
+
+.watch-screen > h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.watch-playback-state {
+  color: #deebff;
+}
+
+.watch-controls,
+.watch-volume {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.watch-player button,
+.watch-player select,
+.watch-player input {
+  font: inherit;
+}
+
+.watch-volume input {
+  flex: 1;
+  min-width: 10rem;
+}
+
+.watch-volume-value {
+  min-width: 3rem;
+  text-align: right;
+}
