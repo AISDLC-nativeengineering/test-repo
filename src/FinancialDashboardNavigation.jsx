@@ -3,11 +3,13 @@ import { NavLink, Outlet, Route, RouterProvider, createBrowserRouter, createRout
 import './FinancialDashboardNavigation.css';
 import SmartHomeDashboard from './SmartHomeDashboard';
 import TransactionCategoryEditor from './TransactionCategoryEditor';
+import PricingDashboard from './PricingDashboard';
 
 export const MODULES = [
   { key: 'overview', title: 'Overview' },
   { key: 'transactions', title: 'Transactions' },
   { key: 'reports', title: 'Reports' },
+  { key: 'pricing', title: 'Pricing' },
   { key: 'data_sources', title: 'Data Sources' },
   { key: 'smart_home', title: 'Smart Home' },
 ];
@@ -157,6 +159,8 @@ export const createFinancialDashboardRouter = (modules = MODULES) =>
               ? <TransactionCategoryEditor />
               : module.key === 'smart_home'
                 ? <SmartHomeDashboard />
+                : module.key === 'pricing'
+                  ? <PricingDashboard />
               : <ModulePlaceholder moduleKey={module.key} title={module.title} />
           }
         />

@@ -80,4 +80,18 @@ describe('dashboard module navigation', () => {
     expect(await screen.findByRole('heading', { name: 'Smart Home' })).toBeInTheDocument();
     expect(await screen.findByText('Living room light')).toBeInTheDocument();
   });
+
+  it('renders the Pricing dashboard in its module', async () => {
+    window.history.replaceState({}, '', '/modules/pricing');
+    const router = createFinancialDashboardRouter();
+
+    render(
+      <UnsavedChangesProvider>
+        <RouterProvider router={router} />
+      </UnsavedChangesProvider>,
+    );
+
+    expect(await screen.findByRole('heading', { name: 'Pricing' })).toBeInTheDocument();
+    expect(await screen.findByText('holiday-tree-01')).toBeInTheDocument();
+  });
 });
