@@ -37,11 +37,41 @@ describe('smart home dashboard', () => {
   it('prevents controls for offline devices and reports simulated errors', async () => {
     render(<SmartHomeDashboard />);
     expect(await screen.findByText('Kitchen light')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Turn on Kitchen light' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Connect Kitchen light' })).toBeInTheDocument();
     await expect(simulateDeviceAction(DEMO_DEVICES[1], 'toggle')).resolves.toEqual({
       success: false,
       message: 'Kitchen light is offline.',
     });
+  });
+
+  it('disconnects and reconnects simulated appliances', async () => {
+    const user = userEvent.setup();
+    render(<SmartHomeDashboard />);
+    await screen.findByText('Living room light');
+
+    const light = screen.getByRole('heading', { name: 'Living room light' }).closest('article');
+    await user.click(within(light).getByRole('button', { name: 'Disconnect Living room light' }));
+
+    expect(within(light).getByText('Status: disconnected')).toBeInTheDocument();
+    expect(within(light).getByText('Offline')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Living room light disconnected.');
+
+    await user.click(within(light).getByRole('button', { name: 'Connect Living room light' }));
+    expect(within(light).getByText('Status: on')).toBeInTheDocument();
+    expect(within(light).getByText('Online')).toBeInTheDocument();
+  });
+
+  it('offers simulated connection setup when no devices are connected', async () => {
+    const user = userEvent.setup();
+    render(<SmartHomeDashboard />);
+    await screen.findByText('Living room light');
+
+    await user.click(screen.getByRole('button', { name: 'Disconnect Living room light' }));
+    await user.click(screen.getByRole('button', { name: 'Disconnect Living room display' }));
+
+    expect(screen.getByText('No devices are connected.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Simulate Device Connection' }));
+    expect(screen.getByLabelText('Device name')).toHaveFocus();
   });
 
   it('validates connection details and adds a device without retaining its token', async () => {

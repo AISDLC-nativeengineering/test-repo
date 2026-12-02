@@ -36,6 +36,28 @@ export const simulateDeviceAction = async (device, action, value) => {
   if (!device) {
     return { success: false, message: 'Device not found.' };
   }
+
+  if (action === 'disconnect') {
+    return {
+      success: true,
+      message: `${device.name} disconnected.`,
+      updatedState: { ...device.state, status: 'disconnected' },
+      updatedIsOnline: false,
+    };
+  }
+
+  if (action === 'connect') {
+    return {
+      success: true,
+      message: `${device.name} connected in demo mode.`,
+      updatedState: {
+        ...device.state,
+        status: device.type === 'display' ? 'off' : 'on',
+      },
+      updatedIsOnline: true,
+    };
+  }
+
   if (!device.isOnline) {
     return { success: false, message: `${device.name} is offline.` };
   }
