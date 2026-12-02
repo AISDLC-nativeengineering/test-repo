@@ -86,7 +86,13 @@ const SmartHomeDashboard = () => {
 
     setDevices((current) =>
       current.map((item) =>
-        item.id === deviceId ? { ...item, state: result.updatedState } : item,
+        item.id === deviceId
+          ? {
+              ...item,
+              state: result.updatedState,
+              isOnline: result.updatedIsOnline ?? item.isOnline,
+            }
+          : item,
       ),
     );
     setErrorMessage('');
@@ -181,16 +187,44 @@ const SmartHomeDashboard = () => {
                 </select>
               </>
             )}
-            <button
-              type="button"
-              disabled={!device.isOnline}
-              onClick={() => runDeviceAction(device.id, 'toggle')}
-            >
-              Turn {device.state.status === 'on' ? 'off' : 'on'} {device.name}
-            </button>
+            {device.isOnline ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => runDeviceAction(device.id, 'toggle')}
+                >
+                  Turn {device.state.status === 'on' ? 'off' : 'on'} {device.name}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => runDeviceAction(device.id, 'disconnect')}
+                >
+                  Disconnect {device.name}
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => runDeviceAction(device.id, 'connect')}
+              >
+                Connect {device.name}
+              </button>
+            )}
           </article>
         ))}
       </div>
+
+      {!devices.some((device) => device.isOnline) && (
+        <div className="smart-home-empty">
+          <p>No devices are connected.</p>
+          <button
+            type="button"
+            onClick={() => document.getElementById('device-name')?.focus()}
+          >
+            Simulate Device Connection
+          </button>
+        </div>
+      )}
 
       <WatchFeature />
 
