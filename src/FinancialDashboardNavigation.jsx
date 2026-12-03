@@ -4,6 +4,7 @@ import './FinancialDashboardNavigation.css';
 import SmartHomeDashboard from './SmartHomeDashboard';
 import TransactionCategoryEditor from './TransactionCategoryEditor';
 import PricingDashboard from './PricingDashboard';
+import ReviewHandoffSummary from './ReviewHandoffSummary';
 
 export const MODULES = [
   { key: 'overview', title: 'Overview' },
@@ -12,6 +13,7 @@ export const MODULES = [
   { key: 'pricing', title: 'Pricing' },
   { key: 'data_sources', title: 'Data Sources' },
   { key: 'smart_home', title: 'Smart Home' },
+  { key: 'review_handoff', title: 'Review Handoff' },
 ];
 
 const UnsavedChangesContext = React.createContext({
@@ -161,6 +163,8 @@ export const createFinancialDashboardRouter = (modules = MODULES) =>
                 ? <SmartHomeDashboard />
                 : module.key === 'pricing'
                   ? <PricingDashboard />
+                    : module.key === 'review_handoff'
+                      ? <ReviewHandoffSummary />
               : <ModulePlaceholder moduleKey={module.key} title={module.title} />
           }
         />
