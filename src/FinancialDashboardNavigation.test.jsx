@@ -94,4 +94,17 @@ describe('dashboard module navigation', () => {
     expect(await screen.findByRole('heading', { name: 'Pricing' })).toBeInTheDocument();
     expect(await screen.findByText('holiday-tree-01')).toBeInTheDocument();
   });
+
+  it('renders the Review Handoff module', async () => {
+    window.history.replaceState({}, '', '/modules/review_handoff');
+    const router = createFinancialDashboardRouter();
+
+    render(
+      <UnsavedChangesProvider>
+        <RouterProvider router={router} />
+      </UnsavedChangesProvider>,
+    );
+
+    expect(await screen.findByRole('heading', { name: 'Review Handoff Summary' })).toBeInTheDocument();
+  });
 });
