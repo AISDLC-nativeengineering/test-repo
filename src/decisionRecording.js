@@ -1,15 +1,57 @@
-# Decision Recording Mechanism Implementation
+// src/decisionRecording.js
 
-This script handles the mechanisms required to resolve and reopen clarification questions as per the following criteria:
+/**
+ * Decision Recording API Interface
+ * Handles resolving, reopening questions, and validating handoff eligibility
+ */
 
-## Features
+class DecisionRecorder {
+    constructor() {
+        this.questions = []; // Mock data for question states
+    }
 
-1. Update the status to `Resolved` when a user records a decision.
-2. Clear details and update the status to `Open` when a resolved question is reopened.
-3. Block handoff if any questions are unresolved.
+    // Record a decision and resolve a question
+    resolveQuestion(questionId, decisionDetails) {
+        const question = this.questions.find(q => q.id === questionId);
+        if (question) {
+            question.status = 'Resolved';
+            question.details = decisionDetails;
+            console.log(`Question ${questionId} resolved.`);
+        } else {
+            console.error("Question not found.");
+        }
+    }
 
----
+    // Reopen a resolved question
+    reopenQuestion(questionId) {
+        const question = this.questions.find(q => q.id === questionId);
+        if (question && question.status === 'Resolved') {
+            question.status = 'Open';
+            question.details = null;
+            console.log(`Question ${questionId} reopened.`);
+        } else {
+            console.error("Invalid operation. Either question not found or not resolved.");
+        }
+    }
 
-For detailed implementation and API contracts, refer to the associated Jira ticket.
+    // Prevent handoff if unresolved questions exist
+    validateHandoff() {
+        const hasUnresolved = this.questions.some(q => q.status !== 'Resolved');
+        if (hasUnresolved) {
+            console.log("Handoff blocked: Unresolved questions exist.");
+            return false;
+        }
+        console.log("Handoff permitted: All questions resolved.");
+        return true;
+    }
+}
 
----
+// Example usage
+const recorder = new DecisionRecorder();
+
+recorder.questions.push({ id: 1, status: 'Open', details: null });
+recorder.resolveQuestion(1, "Decision rationale here");
+recorder.reopenQuestion(1);
+recorder.validateHandoff();
+
+module.exports = DecisionRecorder;
