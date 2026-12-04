@@ -1,0 +1,22 @@
+{
+  "regulations": [
+    {
+      "type": "Aviation",
+      "jurisdiction": "Civil Aviation Authority",
+      "severity": "High",
+      "mitigation_status": "Pending Review"
+    },
+    {
+      "type": "Environmental",
+      "jurisdiction": "National Environmental Board",
+      "severity": "Medium",
+      "mitigation_status": "Approved"
+    },
+    {
+      "type": "Zoning",
+      "jurisdiction": "Local Municipality",
+      "severity": "High",
+      "mitigation_status": "Under Draft Proposal"
+    }
+  ]
+}
